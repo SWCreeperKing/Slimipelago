@@ -52,7 +52,8 @@ public static class InteractableController
             try
             {
                 ApSlimeClient.NoteLocations += hash;
-                ApSlimeClient.CurrentNotes = Convert.ToString((long)(ulong)ApSlimeClient.NoteLocations, 2).Count(c => c is '1');
+                ApSlimeClient.CurrentNotes = Convert.ToString((long)(ulong)ApSlimeClient.NoteLocations, 2)
+                                                    .Count(c => c is '1');
                 ApSlimeClient.Client.SendToStorage("note_locations", (ulong)ApSlimeClient.NoteLocations, Scope.Slot);
 
                 if (Core.DebugLevel > 1)
@@ -61,20 +62,24 @@ public static class InteractableController
                     var currentFlag = Convert.ToString((long)(ulong)ApSlimeClient.NoteLocations, 2);
                     var maxFlag = Convert.ToString((long)ApSlimeClient.NoteLocations.MaxFlag, 2);
                     Core.Log.Msg(
-                        $"Note location checked [{hash}], flag: [{flag}], total: [{currentFlag}], max: [{maxFlag}]");
+                        $"Note location checked [{hash}], flag: [{flag}], total: [{currentFlag}], max: [{maxFlag}]"
+                    );
 
                     var missing = Core.NoteLocationHashes.Where(h => !ApSlimeClient.NoteLocations.HasFlag(h))
                                       .Select(h => ApSlimeClient.LocationDictionary[h])
                                       .ToArray();
-                    
+
                     if (missing.Any()) Core.Log.Msg($"Missing:\n{string.Join("\n", missing)}");
                 }
             }
-            catch
-            {
-                Core.Log.Error($"Problem with the hash: '{hash}' for note flags");
-            }
+            catch { Core.Log.Error($"Problem with the hash: '{hash}' for note flags"); }
             ApSlimeClient.UpdateGoal();
+        }
+
+        if (itemFound is "Pod" && ApSlimeClient.GadgetPodLocations.TryGetValue(hash, out var podBp)
+                               && ApSlimeClient.Client.IsMissingLocation(podBp))
+        {
+            ApSlimeClient.SendItem("Blueprint Found", podBp);
         }
 
         if (!ApSlimeClient.LocationDictionary.TryGetValue(hash, out var itemName))

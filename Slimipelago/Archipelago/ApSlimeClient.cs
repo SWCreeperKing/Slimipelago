@@ -41,6 +41,7 @@ public static class ApSlimeClient
     public static HashSet<string> HintedLocations = [];
     public static Dictionary<string, ScoutedItemInfo> ScoutedLocations = [];
     public static Dictionary<string, string[]> GateLocks = [];
+    public static Dictionary<string, string> GadgetPodLocations = [];
     public static bool EnableJetpack = false;
     public static int NoteCount;
     public static int CurrentNotes;
@@ -80,9 +81,14 @@ public static class ApSlimeClient
         {
             QueuedDeathLink = false;
             PlayerDeathHandlerPatch.DeathlinkRecieved = false;
-            HintedItems = [];
+            HintedItems =
+            [
+                .. Client.GetHints().Where(hint => hint.Status is HintStatus.Priority && hint.FindingPlayer == Client.PlayerSlot)
+                        .Select(hint => Client.LocationIdToLocationName(hint.LocationId, Client.PlayerSlot)),
+            ];
+            
             GameUUID = (string)Client.SlotData["uuid"];
-            CurrentItemIndex = Client.GetFromStorage("new_item_index", Scope.Slot, 0L);
+            Client.GetFromStorageAsync("new_item_index", l => CurrentItemIndex = l,Scope.Slot, 0L);
 
             HackTheMarket = !Client.SlotData.TryGetValue("fix_market_rates", out var value) || (bool)value;
             Client.SetGoalType((GoalType)(Client.SlotData.TryGetValue("goal_type", out var value1) ? (long)value1 : 0));
@@ -90,7 +96,7 @@ public static class ApSlimeClient
             McguffinCountNeeded = Client.SlotData.TryGetValue("mail_count", out var value2) ? (long)value2 : 0;
             Is7zeeEnabled = Client.SlotData.TryGetValue("include_7z", out var value3) && (bool)value3;
 
-            NoteLocations.SetFlag(Client.GetFromStorage("note_locations", Scope.Slot, 0ul));
+            Client.GetFromStorageAsync("note_locations", l => NoteLocations.SetFlag(l),Scope.Slot, 0ul);
             CurrentNotes = Convert.ToString((long)(ulong)NoteLocations, 2).Count(c => c is '1');
 
             LogicHandler.SkipLogic[SkipLogic.None] = true;
@@ -127,7 +133,6 @@ public static class ApSlimeClient
             var i = 0;
             try
             {
-
                 Core.Log.Msg("Scouting Needed Locations");
                 var scoutedLocations = Client.ScoutLocations([.. Client.Locations.Select(kv => kv.Key)])
                                              .Where(l => l is not null).ToArray();
@@ -150,7 +155,7 @@ public static class ApSlimeClient
                     var curMilestone = (int)(Math.Floor((double)i / locationsToScout * 10));
                     if (milestone == curMilestone) continue;
                     milestone = curMilestone;
-                    Core.Log.Msg($"Loaded: {i}/{locationsToScout} ({(double)i / locationsToScout * 100:##0.00})%");
+                    Core.Log.Msg($"Loaded: {i}/{locationsToScout} ({(double)i / locationsToScout * 100:##0.00}%)");
                 }
             }
             catch (Exception e) { Core.Log.Error(e); }
@@ -289,7 +294,7 @@ public static class ApSlimeClient
     {
         try
         {
-            var item = Client.ScoutLocation(location);
+            var item = ScoutedLocations[location];
             if (item?.Player.Slot == Client.PlayerSlot) return;
 
             if (item is null)

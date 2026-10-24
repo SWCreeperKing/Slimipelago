@@ -1,10 +1,15 @@
 v.0.4.0
 - [ApWorld] Fixed logic for `Buy Personal Upgrade (Treasure Cracker lv.X)` checks
+- [ApWorld] Fixed misc logic bugs
 - [Client] Updated Melon Loader version from 7.1 to 7.3
 - [Client] Added data storage key for current location
 - [Client] Disable 7zee patches if not enabled
 - [Client] Fixed slime gates checking one region instead of both regions
 - [Client] Updated connection UI a little and added trap toggles
+- [Client] Improved location scouting and custom assets loading
+- [Client] Available 7Zee level items gets hinted
+- [Client] Selecting an item in the personal upgrades menu sends a hint
+- [Client] Hinted map markers now get updated on connect
 
 ---
 v0.3.2

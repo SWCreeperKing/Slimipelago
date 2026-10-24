@@ -22,9 +22,9 @@ public static class CorporatePatch
 
             SendItems(
                 "Ranked Up!",
-                [.. Core.CorporateLocationStrings.Take(level).SelectMany(arr => arr).Where(Client.IsMissingLocation),]
+                [.. Core.CorporateLocationStrings.Take(level).SelectMany(arr => arr).Where(Client.IsMissingLocation)]
             );
-
+            
             if (level < 28) return;
             Client.TryGoal(GoalType.Corporate);
         }
@@ -37,15 +37,18 @@ public static class CorporatePatch
         if (!Is7zeeEnabled) return;
         try
         {
+            if (Core.DebugLevel > 0) Core.Log.Msg($"Loading Location [{rank}]-[{rewardIndex}]");
             if (!CorporateLocations.TryGetValue(rank, out var locations)) return;
             var location = locations[rewardIndex];
 
             AssetItem item = ScoutedLocations[location];
             __instance.rewardTitles[rewardIndex].text = item.ItemName;
+            
             __instance.rewardIcons[rewardIndex].overrideSprite = ItemHandler.ItemImage(item);
-
-            if (!Client.IsMissingLocation(location) || !HintedLocations.Add(location)) return;
-            Client.ScoutLocation(location, HintCreationPolicy.CreateAndAnnounceOnce);
+            
+            if (!Client.IsMissingLocation(location) || !HintedLocations.Contains(location)) return;
+            foreach (var loc in locations) HintedLocations.Add(loc);
+            Client.ScoutLocations(locations, HintCreationPolicy.CreateAndAnnounceOnce);
         }
         catch (Exception e) { Core.Log.Error(e); }
     }

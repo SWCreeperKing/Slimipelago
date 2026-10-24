@@ -123,8 +123,8 @@ public static class ItemHandler
                     ItemCache[name]++;
                     return;
                 case MaxAmmo:
-                    if (PlayerModel.DEFAULT_MAX_AMMO.Length < ItemCache[name] + 1)
-                        Model.maxAmmo = PlayerModel.DEFAULT_MAX_AMMO[ItemCache[name] + 1];
+                    Model.maxAmmo = PlayerModel.DEFAULT_MAX_AMMO[
+                        Math.Min(PlayerModel.DEFAULT_MAX_AMMO.Length - 1, ItemCache[name] + 1)];
                     ItemCache[name]++;
                     return;
                 case RunEfficency:
@@ -187,9 +187,9 @@ public static class ItemHandler
     public static Sprite ItemImage(AssetItem location)
     {
         var fallback = GameLoader.Spritemap[GameLoader.GetSpriteFromItemFlag(location.ItemFlags)];
+        if (!Data.UseCustomAssets) return fallback;
         try
         {
-            if (!Data.UseCustomAssets) return fallback;
             if (ItemSprites.TryGetValue(location.Uid, out var val)) return val;
 
             var res = Core.ItemSpritesManager.TryGetCustomAsset(

@@ -64,7 +64,7 @@ public class Core : MelonMod
         }
 
         Log.Msg("Loading Shenanigans");
-
+        
         PlayerTrackerPatch.ZoneTypeToName = File.ReadAllLines($"{DataFolder}/Zones.txt")
                                                 .Select(s => s.Split(':'))
                                                 .Where(arr => arr[0] is not "-")
@@ -106,6 +106,9 @@ public class Core : MelonMod
         ApSlimeClient.NoteLocations = new LoseFlag<string>("None");
         ApSlimeClient.NoteLocations.AddFlags(NoteLocationHashes = File.ReadAllLines($"{DataFolder}/NoteLocations.txt"));
         ApSlimeClient.NoteCount = Convert.ToString((long)ApSlimeClient.NoteLocations.MaxFlag, 2).Count(c => c is '1');
+        ApSlimeClient.GadgetPodLocations = File.ReadAllLines($"{DataFolder}/GadgetPodLocations.txt")
+                                               .Select(line => line.Split([":::"], StringSplitOptions.RemoveEmptyEntries))
+                                               .ToDictionary(arr => arr[1], arr => arr[0]);
 
         Log.Msg("Finalizing Shenanigans");
 
