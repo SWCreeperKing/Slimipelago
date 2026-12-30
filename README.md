@@ -12,7 +12,7 @@
 2. Download and Install [Melon Loader](https://melonwiki.xyz/#/?id=automated-installation).
     - The default Slime Rancher install directory (for steam): C:\Program Files (x86)\Steam\steamapps\common\Slime
       Rancher
-    - Make sure to use melon version: 7.3
+    - Make sure to use melon version: 7.4
 3. Launch the game and close it. This will finalize the Melon installation.
     - If melon doesn't correctly install, then something is interferring with it like an antivirus/antimalware
 4. Download and extract the `Slimipelago.zip` from
