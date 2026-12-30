@@ -23,7 +23,7 @@ public static class CorporatePatch
                 "Ranked Up!",
                 [.. Core.CorporateLocationStrings.Take(level).SelectMany(arr => arr).Where(Client.IsMissingLocation)]
             );
-            
+
             if (level < 28) return;
             Client.TryGoal(GoalType.Corporate);
         }
@@ -42,12 +42,15 @@ public static class CorporatePatch
 
             AssetItem item = ScoutedLocations[location];
             __instance.rewardTitles[rewardIndex].text = item.ItemName;
-            
+
             __instance.rewardIcons[rewardIndex].overrideSprite = ItemHandler.ItemImage(item);
-            
-            if (!Client.IsMissingLocation(location) || !HintedLocations.Contains(location)) return;
-            foreach (var loc in locations) HintedLocations.Add(loc);
-            Client.ScoutLocations(locations, HintCreationPolicy.CreateAndAnnounceOnce);
+
+            var toHint = locations.Where(loc => Client.IsMissingLocation(loc) && !HintedLocations.Contains(loc))
+                                   .ToArray();
+
+            if (toHint.Length == 0) return;
+            foreach (var loc in toHint) HintedLocations.Add(loc);
+            Client.ScoutLocations(toHint, HintCreationPolicy.CreateAndAnnounceOnce);
         }
         catch (Exception e) { Core.Log.Error(e); }
     }
