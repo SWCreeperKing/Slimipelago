@@ -10,6 +10,8 @@ v.0.4.0
 - [Client] Available 7Zee level items gets hinted
 - [Client] Selecting an item in the personal upgrades menu sends a hint
 - [Client] Hinted map markers now get updated on connect
+- [Client] Added popup for QoL toggles
+- [ApWorld|Client] Moved the `fix_market_rates` yaml setting to an ingame QoL setting
 
 ---
 v0.3.2

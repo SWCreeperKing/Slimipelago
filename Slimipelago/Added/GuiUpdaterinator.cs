@@ -1,5 +1,4 @@
 using UnityEngine;
-using Slimipelago.Archipelago.CustGui;
 
 namespace Slimipelago.Added;
 

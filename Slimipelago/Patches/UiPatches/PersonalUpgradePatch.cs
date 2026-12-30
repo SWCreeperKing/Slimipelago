@@ -2,6 +2,7 @@ using Archipelago.MultiClient.Net.Enums;
 using HarmonyLib;
 using MonomiPark.SlimeRancher.DataModel;
 using Slimipelago.Archipelago;
+using Slimipelago.Patches.UiPatches.Options;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +13,9 @@ namespace Slimipelago.Patches.UiPatches;
 [PatchAll]
 public static class PersonalUpgradePatch
 {
+    [QoL("Refund Newbucks From Upgrade Checks\nThat Send Newbucks")]
+    public static bool RefundUpgradeNewbucks = true;
+    
     public static Dictionary<string, string> PurchaseNameKeyToLocation = [];
 
     [HarmonyPatch(typeof(PlayerModel), "ApplyUpgrade"), HarmonyPrefix]
@@ -77,6 +81,7 @@ public static class PersonalUpgradePatch
     [HarmonyPatch(typeof(PersonalUpgradeUI), "Upgrade"), HarmonyPrefix]
     public static void RefundMoney(PlayerState.Upgrade upgrade, ref int cost)
     {
+        if (!RefundUpgradeNewbucks) return;
         try
         {
             if (!UpgradeLocations.TryGetValue(upgrade, out var location)) return;

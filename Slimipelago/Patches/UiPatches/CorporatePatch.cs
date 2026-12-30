@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Archipelago.MultiClient.Net.Enums;
 using HarmonyLib;
 using Slimipelago.Archipelago;

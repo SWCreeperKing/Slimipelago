@@ -1,6 +1,7 @@
 using HarmonyLib;
 using MonomiPark.SlimeRancher.DataModel;
 using Slimipelago.Archipelago;
+using Slimipelago.Patches.UiPatches.Options;
 using UnityEngine;
 using static Slimipelago.Archipelago.ItemConstants;
 
@@ -9,13 +10,16 @@ namespace Slimipelago.Patches.Interactables;
 [PatchAll]
 public static class MarketPatch
 {
+    [QoL("Removes the Market Price Variance")]
+    public static bool HackTheMarket = true;
+    
     public static bool Crash = false;
 
     [HarmonyPatch(typeof(EconomyDirector), "GetTargetValue"), HarmonyPrefix]
     public static bool GetTargetValue(WorldModel worldModel, Identifiable.Id id, float baseValue, float fullSaturation,
         float day, ref float __result)
     {
-        if (ApSlimeClient.HackTheMarket)
+        if (HackTheMarket)
         {
             __result = baseValue * 1.5f;
             return false;

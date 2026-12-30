@@ -12,12 +12,6 @@ public static class ItemConstants
     public const string ProgJetpack = "Progressive Jetpack";
     public const string ProgTreasure = "Progressive Treasure Cracker";
     public const string ProgMarket = "Progressive Market Stonks";
-
     public const string NewBucksEnding = "x Newbucks";
-
-    public const string Drone = "Drone";
-    public const string AdvDrone = "Advanced Drone";
-    public const string MarketLink = "Market Link"; 
-
     public const string TrapSlime = "Trap Slime";
 }

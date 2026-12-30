@@ -41,7 +41,11 @@ public static class ApSlimeClient
     public static HashSet<string> HintedLocations = [];
     public static Dictionary<string, ScoutedItemInfo> ScoutedLocations = [];
     public static Dictionary<string, string[]> GateLocks = [];
-    public static Dictionary<string, string> GadgetPodLocations = [];
+    // public static Dictionary<string, string> GadgetPodLocations = [];
+    public static Dictionary<Gadget.Id, string> GadgetBlueprintNames = [];
+    public static Dictionary<Gadget.Id, string> GadgetIdToName = [];
+    public static Dictionary<string, Gadget.Id> GadgetNameToId = [];
+    public static Dictionary<string, Gadget.Id[]> GadgetBlueprintItems = [];
     public static bool EnableJetpack = false;
     public static int NoteCount;
     public static int CurrentNotes;
@@ -50,7 +54,6 @@ public static class ApSlimeClient
     public static bool Is7zeeEnabled;
 
     public static ApData Data = new();
-    public static bool HackTheMarket = true;
     public static bool QueueReLogic;
     public static long CurrentItemIndex;
     public static string GameUUID = "";
@@ -90,7 +93,6 @@ public static class ApSlimeClient
             GameUUID = (string)Client.SlotData["uuid"];
             Client.GetFromStorageAsync("new_item_index", l => CurrentItemIndex = l,Scope.Slot, 0L);
 
-            HackTheMarket = !Client.SlotData.TryGetValue("fix_market_rates", out var value) || (bool)value;
             Client.SetGoalType((GoalType)(Client.SlotData.TryGetValue("goal_type", out var value1) ? (long)value1 : 0));
             McguffinCount = 0;
             McguffinCountNeeded = Client.SlotData.TryGetValue("mail_count", out var value2) ? (long)value2 : 0;
@@ -251,7 +253,10 @@ public static class ApSlimeClient
         catch (Exception e) { Core.Log.Error(e); }
     }
 
-    public static void SaveFile() => File.WriteAllText("ApConnection.json", JsonConvert.SerializeObject(Data));
+    public static void SaveFile()
+    {
+        File.WriteAllText("ApConnection.json", JsonConvert.SerializeObject(Data));
+    }
 
     public static void WorldOpened()
     {

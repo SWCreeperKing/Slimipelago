@@ -1,5 +1,3 @@
-using Newtonsoft.Json;
-
 namespace Slimipelago.Archipelago;
 
 public class ApData
@@ -16,6 +14,7 @@ public class ApData
     public bool MusicRandoRandomizeOnce = false;
     public bool UseCustomAssets = true;
     public Dictionary<string, int> TrapConfigs = [];
+    public Dictionary<string, bool> QoLConfigs = [];
 
     public void Init() // backwards compatability
     {

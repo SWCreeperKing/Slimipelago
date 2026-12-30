@@ -76,11 +76,11 @@ public static class InteractableController
             ApSlimeClient.UpdateGoal();
         }
 
-        if (itemFound is "Pod" && ApSlimeClient.GadgetPodLocations.TryGetValue(hash, out var podBp)
-                               && ApSlimeClient.Client.IsMissingLocation(podBp))
-        {
-            ApSlimeClient.SendItem("Blueprint Found", podBp);
-        }
+        // if (itemFound is "Pod" && ApSlimeClient.GadgetPodLocations.TryGetValue(hash, out var podBp)
+        //                        && ApSlimeClient.Client.IsMissingLocation(podBp))
+        // {
+        //     ApSlimeClient.SendItem("Blueprint Found", podBp);
+        // }
 
         if (!ApSlimeClient.LocationDictionary.TryGetValue(hash, out var itemName))
         {

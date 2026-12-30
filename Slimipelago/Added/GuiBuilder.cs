@@ -1,6 +1,14 @@
 using UnityEngine;
+using static Slimipelago.Added.GUIStatic;
+// using Core = Marketpelago.Core;
 
-namespace Slimipelago.Archipelago.CustGui;
+namespace Slimipelago.Added;
+
+public static class GUIStatic
+{
+    private static int GlobalId = 1;
+    public static int GetNewId() => ++GlobalId;
+}
 
 public abstract class GuiBuilder
 {
@@ -9,6 +17,13 @@ public abstract class GuiBuilder
     protected abstract void InitGUI();
     protected abstract void OnGUI();
 
+    public void InitUI()
+    {
+        if (!Init) return;
+        Init = true;
+        InitGUI();
+    }
+    
     public void Render()
     {
         if (!Init)
@@ -17,11 +32,13 @@ public abstract class GuiBuilder
             InitGUI();
         }
 
-        OnGUI();
+        try { OnGUI(); }
+        catch (InvalidOperationException) { }
+        catch (Exception e) { Core.Log.Error(e); }
     }
 }
 
-public class ScrollWindow(int id, float x, float y, float w, float h, TextRef title, float padding = 3,
+public class ScrollWindow(float x, float y, float w, float h, TextRef title, float padding = 3,
     bool dragable = true)
     : GuiContainer<ScrollWindow>(x, y, w, title, padding, h)
 {
@@ -29,10 +46,11 @@ public class ScrollWindow(int id, float x, float y, float w, float h, TextRef ti
     private Rect ScrollRect = new(0, 0, w + 40, h + 40);
     private Rect VisibleRect = new(0, 20, w, h);
     private Vector2 ScrollPos = Vector2.zero;
+    private int Id = GetNewId();
 
     protected override void SelfRender(Rect rect, string title) => SetRect(
         GUI.Window(
-            id, rect, __ =>
+            Id, rect, __ =>
             {
                 if (dragable) GUI.DragWindow(DragSize);
                 ScrollPos = GUI.BeginScrollView(VisibleRect, ScrollPos, ScrollRect);
@@ -44,14 +62,15 @@ public class ScrollWindow(int id, float x, float y, float w, float h, TextRef ti
     );
 }
 
-public class Window(int id, float x, float y, float w, TextRef title, float padding = 3, bool dragable = true)
+public class Window(float x, float y, float w, TextRef title, float padding = 3, bool dragable = true)
     : GuiContainer<Window>(x, y, w, title, padding)
 {
     private static Rect DragSize = new(0, 0, 10000, 20);
+    private int Id = GetNewId();
 
     protected override void SelfRender(Rect rect, string title) => SetRect(
         GUI.Window(
-            id, rect, __ =>
+            Id, rect, __ =>
             {
                 if (dragable) GUI.DragWindow(DragSize);
                 RenderChildren(false, out _, out _, out var h);
@@ -86,11 +105,15 @@ public abstract class GuiContainer<T>(float x, float y, float w, TextRef title, 
         xPos = (isChildrenRelative ? x : 0) + padding;
         yPos = (isChildrenRelative ? y : 0) + padding;
 
-        foreach (var child in Children)
+        try
         {
-            child.Render(ref xPos, ref yPos, w - padding * 2);
-            yPos += padding;
+            foreach (var child in Children)
+            {
+                child.Render(ref xPos, ref yPos, w - padding * 2);
+                yPos += padding;
+            }
         }
+        catch (InvalidOperationException) { }
 
         h = yPos - (isChildrenRelative ? y : 0);
     }
@@ -110,6 +133,95 @@ public abstract class GuiContainer<T>(float x, float y, float w, TextRef title, 
     {
         Children.AddRange(children);
         return (T)this;
+    }
+
+}
+
+public class HBox(float padding = 3) : IGuiElement
+{
+    public List<IGuiElement> Children = [];
+
+    public void Render(ref float x, ref float y, float w)
+    {
+        var highestY = padding;
+        var addedX = x;
+        var width = w / Children.Count;
+
+        foreach (var child in Children)
+        {
+            float nX = addedX, nY = y;
+            child.Render(ref nX, ref nY, width);
+            addedX += width + padding;
+            highestY = Math.Max(highestY, nY);
+        }
+
+        y += highestY;
+    }
+
+    public HBox AddChild(IGuiElement children)
+    {
+        Children.Add(children);
+        return this;
+    }
+
+    public HBox AddChildren(params IGuiElement[] children)
+    {
+        Children.AddRange(children);
+        return this;
+    }
+}
+
+public class ScrollBox(int height, float padding = 3) : IGuiElement
+{
+    private Rect? ScrollRect;
+    private Rect? VisibleRect;
+    private Vector2 ScrollPos = Vector2.zero;
+
+    public List<IGuiElement> Children = [];
+
+    public void Render(ref float x, ref float y, float w)
+    {
+        ScrollRect ??= new Rect(x, y, w, height);
+        // VisibleRect ??= new Rect(x, y, w - 40, height - 40);
+        VisibleRect ??= new Rect(x, y, w, height);
+
+        // VisibleRect = VisibleRect.Value with { width = w + x - 40, height = height + y - 40 };
+        // VisibleRect = VisibleRect.Value with { width = w, height = height + y - 40 };
+        ScrollPos = GUI.BeginScrollView(VisibleRect.Value, ScrollPos, ScrollRect.Value);
+
+        RenderChildren(x, y, w, true, out _, out _, out var h);
+
+        GUI.EndScrollView();
+        ScrollRect = ScrollRect.Value with { height = h, width = w };
+
+        y += height;
+    }
+
+    private void RenderChildren(float x, float y, float w, bool isChildrenRelative, out float xPos, out float yPos,
+        out float h)
+    {
+        xPos = (isChildrenRelative ? x : 0) + padding;
+        yPos = (isChildrenRelative ? y : 0) + padding;
+
+        foreach (var child in Children)
+        {
+            child.Render(ref xPos, ref yPos, w - padding * 2);
+            yPos += padding;
+        }
+
+        h = yPos - (isChildrenRelative ? y : 0);
+    }
+
+    public ScrollBox AddChild(IGuiElement children)
+    {
+        Children.Add(children);
+        return this;
+    }
+
+    public ScrollBox AddChildren(params IGuiElement[] children)
+    {
+        Children.AddRange(children);
+        return this;
     }
 }
 
@@ -144,9 +256,27 @@ public class Label(TextRef text, float height, Color? color = null, int fontSize
         GUI.Label(Rect with { x = x, y = y, width = w, height = height }, text, Style);
         y += height;
     }
+
+    public void SetColor(Color? c = null)
+    {
+        if (Style.normal.textColor == c) return;
+        Style = new GUIStyle { fontSize = fontSize, alignment = alignment, normal = { textColor = c ?? Color.white }, };
+    }
 }
 
 public class TextField(SetterGetter<string> text, float height) : IGuiElement
+{
+    private GUIStyle Style = new(GUI.skin.textField) { alignment = TextAnchor.MiddleLeft };
+    public Rect Rect = new(0, 0, height, 0);
+
+    public void Render(ref float x, ref float y, float w)
+    {
+        text.Data = GUI.TextField(Rect with { x = x, y = y, width = w, height = height }, text, Style);
+        y += height;
+    }
+}
+
+public class IntField(SetterGetter<string> text, float height) : IGuiElement
 {
     private GUIStyle Style = new(GUI.skin.textField) { alignment = TextAnchor.MiddleLeft };
     public Rect Rect = new(0, 0, height, 0);
@@ -170,7 +300,7 @@ public class Toggle(SetterGetter<bool> toggle, TextRef text, float height)
     }
 }
 
-public class Button(TextRef text, float height, Action pressed) : IGuiElement
+public class UiButton(TextRef text, float height, Action pressed) : IGuiElement
 {
     public Rect Rect = new(0, 0, height, 0);
 

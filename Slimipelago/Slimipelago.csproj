@@ -285,7 +285,9 @@
         <Compile Include="KeyRegistry.cs"/>
         <Compile Include="Patches\GadgetPatches\DronePatch.cs"/>
         <Compile Include="Patches\GadgetPatches\ExtractorPatch.cs"/>
+        <Compile Include="Patches\GadgetPatches\FabricatePatch.cs" />
         <Compile Include="Patches\Interactables\AccessDoorPatch.cs"/>
+        <Compile Include="Patches\Interactables\BlueprintPatch.cs" />
         <Compile Include="Patches\Interactables\LandLotPatch.cs"/>
         <Compile Include="Patches\Interactables\JournalPatch.cs"/>
         <Compile Include="Patches\Interactables\MapFragmentPatch.cs"/>
@@ -301,13 +303,14 @@
         <Compile Include="Patches\PlayerPatches\PlayerStatePatch.cs"/>
         <Compile Include="Patches\PlayerPatches\PlayerTrackerPatch.cs"/>
         <Compile Include="Patches\PlayerPatches\VacuumPatch.cs"/>
-        <Compile Include="Patches\UiPatches\AudioPatch.cs" />
         <Compile Include="Patches\UiPatches\CorporatePatch.cs"/>
         <Compile Include="Patches\UiPatches\CreditsPatch.cs"/>
         <Compile Include="Patches\UiPatches\KillTutorialPatch.cs"/>
         <Compile Include="Patches\UiPatches\MainMenuPatch.cs"/>
         <Compile Include="Patches\UiPatches\MusicPatch.cs"/>
-        <Compile Include="Patches\UiPatches\OptionsPatch.cs"/>
+        <Compile Include="Patches\UiPatches\Options\DlTlConfig.cs" />
+        <Compile Include="Patches\UiPatches\Options\OptionsPatch.cs" />
+        <Compile Include="Patches\UiPatches\Options\QoLConfig.cs" />
         <Compile Include="Patches\UiPatches\PersonalUpgradePatch.cs"/>
         <Compile Include="Patches\UiPatches\PopupPatch.cs"/>
         <Compile Include="Patches\UiPatches\SaveErrorCheck.cs"/>

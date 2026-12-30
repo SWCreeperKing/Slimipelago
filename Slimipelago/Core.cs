@@ -25,12 +25,14 @@ public class Core : MelonMod
     public static MelonLogger.Instance Log;
     public static string[] NoteLocationHashes = [];
 
+    public static Assembly Asm;
     public static ArchipelagoItemSprites ItemSpritesManager;
     public static string[][] CorporateLocationStrings;
     private static Logger Logger;
-    
+
     public override void OnInitializeMelon()
     {
+        Asm = MelonAssembly.Assembly;
         // AchievementsDirector // for achievements
         // ProgressDirector // for progression
 
@@ -64,7 +66,7 @@ public class Core : MelonMod
         }
 
         Log.Msg("Loading Shenanigans");
-        
+
         PlayerTrackerPatch.ZoneTypeToName = File.ReadAllLines($"{DataFolder}/Zones.txt")
                                                 .Select(s => s.Split(':'))
                                                 .Where(arr => arr[0] is not "-")
@@ -96,6 +98,49 @@ public class Core : MelonMod
                                            arr => arr[0], arr => arr.Skip(1).ToArray()
                                        );
 
+        ApSlimeClient.GadgetBlueprintNames = File.ReadAllLines($"{DataFolder}/BlueprintIds.txt")
+                                                 .Select(s => s.Split('|'))
+                                                 .ToDictionary(
+                                                      arr =>
+                                                      {
+                                                          if (Enum.TryParse(arr[0], true, out Gadget.Id id)) return id;
+                                                          Log.Error($"Unknown ID: [{arr[0]}]");
+                                                          return Gadget.Id.CHICKEN_CLONER;
+                                                      },
+                                                      arr => arr[1]
+                                                  );
+
+        ApSlimeClient.GadgetNameToId = File.ReadAllLines($"{DataFolder}/GadgetNameToId.txt")
+                                           .Select(s => s.Split('|'))
+                                           .ToDictionary(
+                                                arr => arr[0],
+                                                arr =>
+                                                {
+                                                    if (Enum.TryParse(arr[1], true, out Gadget.Id id)) return id;
+                                                    Log.Error($"Unknown ID: [{arr[1]}]");
+                                                    return Gadget.Id.CHICKEN_CLONER;
+                                                }
+                                            );
+
+        ApSlimeClient.GadgetIdToName = ApSlimeClient.GadgetNameToId.ToDictionary(kv => kv.Value, kv => kv.Key);
+
+        ApSlimeClient.GadgetBlueprintItems = File.ReadAllLines($"{DataFolder}/BlueprintItemGroups.txt")
+                                                 .Select(s => s.Split('|'))
+                                                 .ToDictionary(
+                                                      arr => arr[0],
+                                                      arr =>
+                                                      {
+                                                          return arr[1].Split(';').Select(s =>
+                                                              {
+                                                                  if (Enum.TryParse(s, true, out Gadget.Id id))
+                                                                      return id;
+                                                                  Log.Error($"Unknown ID: [{s}]");
+                                                                  return Gadget.Id.CHICKEN_CLONER;
+                                                              }
+                                                          ).ToArray();
+                                                      }
+                                                  );
+
         foreach (var line in File.ReadAllLines($"{DataFolder}/Logic.txt")) LogicHandler.AddLogic(line);
         Log.Msg("Main Logic Loaded");
         foreach (var line in File.ReadAllLines($"{DataFolder}/RegionLogic.txt")) LogicHandler.AddRegion(line);
@@ -106,9 +151,12 @@ public class Core : MelonMod
         ApSlimeClient.NoteLocations = new LoseFlag<string>("None");
         ApSlimeClient.NoteLocations.AddFlags(NoteLocationHashes = File.ReadAllLines($"{DataFolder}/NoteLocations.txt"));
         ApSlimeClient.NoteCount = Convert.ToString((long)ApSlimeClient.NoteLocations.MaxFlag, 2).Count(c => c is '1');
-        ApSlimeClient.GadgetPodLocations = File.ReadAllLines($"{DataFolder}/GadgetPodLocations.txt")
-                                               .Select(line => line.Split([":::"], StringSplitOptions.RemoveEmptyEntries))
-                                               .ToDictionary(arr => arr[1], arr => arr[0]);
+        // ApSlimeClient.GadgetPodLocations = File.ReadAllLines($"{DataFolder}/GadgetPodLocations.txt")
+        //                                        .Select(line => line.Split(
+        //                                                 [":::"], StringSplitOptions.RemoveEmptyEntries
+        //                                             )
+        //                                         )
+        //                                        .ToDictionary(arr => arr[1], arr => arr[0]);
 
         Log.Msg("Finalizing Shenanigans");
 
@@ -117,7 +165,7 @@ public class Core : MelonMod
         Log.Msg("Trapping Shenanigans");
 
         TrapLoader.Init();
-        
+
         Log.Msg("Shenanigans finished");
 
         LoadSprites();
@@ -150,7 +198,6 @@ public class Core : MelonMod
             () => Log.Msg(TrapLoader.RunTrap(TrapLoader.Trap.Tarr) ? "Ran a tarr trap" : "Failed to run random trap")
         );
 
-        if (DebugLevel <= 0) return;
         KeyRegistry.AddKey(
             KeyCode.Backslash, () =>
             {
@@ -165,6 +212,14 @@ public class Core : MelonMod
                 var globalInstanceCount = globalInstances.CallPublicProperty<int>("Count");
 
                 Log.Msg($"Global Instances Types: [{globalInstanceCount}], max: [{system.MaxInstances}]");
+            }
+        );
+
+        KeyRegistry.AddKey(
+            KeyCode.O, () =>
+            {
+                if (PlayerStatePatch.PlayerState is null) return;
+                PlayerStatePatch.PlayerState.AddCurrency(4206769);
             }
         );
     }

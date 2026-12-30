@@ -1,23 +1,22 @@
-using CreepyUtil.Archipelago;
 using HarmonyLib;
 using Slimipelago.Added;
-using Slimipelago.Archipelago;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using Slimipelago.Archipelago.CustGui;
 using static Slimipelago.Helper;
 using static Slimipelago.Archipelago.ApSlimeClient;
-using Label = Slimipelago.Archipelago.CustGui.Label;
 
-namespace Slimipelago.Patches.UiPatches;
+namespace Slimipelago.Patches.UiPatches.Options;
 
 [PatchAll]
 public static class OptionsPatch
 {
     public static DlTlConfig ConfigWindow = new();
     public static GuiUpdaterinator ConfigUpdater;
+    
+    public static QoLConfig QoLWindow = new();
+    public static GuiUpdaterinator QoLUpdater;
 
     [HarmonyPatch(typeof(OptionsUI), "Awake"), HarmonyPostfix]
     public static void ApInfo(OptionsUI __instance)
@@ -35,8 +34,15 @@ public static class OptionsPatch
     public static bool SetupAp(OptionsUI __instance)
     {
         if (SceneManager.GetActiveScene().name is not "MainMenu") return true;
+        ConfigWindow = new DlTlConfig();
         ConfigUpdater = __instance.gameObject.AddComponent<GuiUpdaterinator>();
         ConfigUpdater.GuiToRender = ConfigWindow;
+        ConfigWindow.InitUI();
+
+        QoLWindow = new QoLConfig();
+        QoLUpdater = __instance.gameObject.AddComponent<GuiUpdaterinator>();
+        QoLUpdater.GuiToRender = QoLWindow;
+        QoLWindow.InitUI();
 
         var modPanel = __instance.modsPanel.GetChild(0);
         var panel = new GameObject("Ap menu");
@@ -75,12 +81,22 @@ public static class OptionsPatch
             b => Data.MusicRandoRandomizeOnce = b
         );
 
-        CreateButton("Link Configs", middleRow, () =>
-        {
-            ConfigUpdater.WindowOpen = !ConfigUpdater.WindowOpen;
-            SaveFile();
-        }, out _);
-
+        CreateButton(
+            "Link Configs", middleRow, () =>
+            {
+                ConfigUpdater.WindowOpen = !ConfigUpdater.WindowOpen;
+                SaveFile();
+            }, out _
+        );
+        
+        CreateButton(
+            "QoL Toggles", middleRow, () =>
+            {
+                QoLUpdater.WindowOpen = !QoLUpdater.WindowOpen;
+                SaveFile();
+            }, out _
+        );
+        
         var g6 = CreateHorizontalGroup(panel).gameObject;
         CreateCheckbox(
             __instance.modTogglePrefab, g6, Data.UseCustomAssets,
@@ -138,85 +154,5 @@ public static class OptionsPatch
         );
         panel.transform.localPosition = Vector3.zero;
         return false;
-    }
-}
-
-public class DlTlConfig : GuiBuilder
-{
-    public ScrollWindow ConfigBox = new(0, 20, 20, 350, 500, "Death/Trap Link Config");
-    public string DeathLinkGroup;
-
-    public DlTlConfig() => DeathLinkGroup = Data.DeathLinkGroup;
-
-    protected override void InitGUI()
-    {
-        try
-        {
-            ConfigBox.AddChildren(
-                new Label("DeathLink", 20),
-                new ButtonGroup(
-                    new SetterGetter<int>(() => Data.DeathLinkTrap ? 2 : Data.DeathLink ? 1 : 0, UpdateDeathLink),
-                    ["Off", "On", "Get Trapped"], 20
-                ),
-                new Label("DeathLink Group", 20),
-                new TextField(new SetterGetter<string>(() => DeathLinkGroup, s => DeathLinkGroup = s), 20),
-                new Spacer(20),
-                new Label("TrapLink", 20),
-                new ButtonGroup(
-                    new SetterGetter<int>(() => Data.TrapLinkRandom ? 2 : Data.TrapLink ? 1 : 0, UpdateTrapLink),
-                    ["Off", "On", "+Unsupported"], 20
-                ),
-                new Spacer(20)
-            );
-
-            foreach (var kv in TrapLoader.TrapTypeToName)
-            {
-                var trapName = kv.Value;
-                if (!Data.TrapConfigs.ContainsKey(trapName))
-                {
-                    Data.TrapConfigs[trapName] = kv.Key is TrapLoader.Trap.Tarr ? 0 : 2;
-                }
-
-                ConfigBox.AddChildren(
-                    new Label($"{trapName} Trap", 20),
-                    new ButtonGroup(
-                        new SetterGetter<int>(() => Data.TrapConfigs[trapName], i =>
-                            {
-                                Data.TrapConfigs[trapName] = i;
-                                TrapLoader.ReLoadAvailableTraps();
-                            }
-                        ),
-                        ["Off", "Receive Only", "On"], 20
-                    )
-                );
-            }
-        }
-        catch (Exception e) { Core.Log.Error(e); }
-    }
-
-    protected override void OnGUI() => ConfigBox.Render();
-
-    public void UpdateTrapLink(int option)
-    {
-        Data.TrapLinkRandom = option is 2;
-        Data.TrapLink = option is not 0;
-        if (!Client.IsConnected) return;
-        if (Client.Tags[ArchipelagoTag.TrapLink]) _ = Client.Tags - ArchipelagoTag.TrapLink;
-        else _ = Client.Tags + ArchipelagoTag.TrapLink;
-    }
-
-    public void UpdateDeathLink(int option)
-    {
-        Data.DeathLinkTrap = option is 2;
-        Data.DeathLink = option is not 0;
-        if (!Client.IsConnected) return;
-        if (Client.Tags[ArchipelagoTag.DeathLink]) _ = Client.Tags - ArchipelagoTag.DeathLink;
-        else
-        {
-            Data.DeathLinkGroup = DeathLinkGroup;
-            Client.DeathLinkGroups.Clear();
-            Client.DeathLinkGroups.Add(Data.DeathLinkGroup);
-            _ = Client.Tags + ArchipelagoTag.DeathLink;
-        }
     }
 }

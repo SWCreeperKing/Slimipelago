@@ -4,9 +4,9 @@ using Archipelago.MultiClient.Net.Enums;
 using JetBrains.Annotations;
 using Slimipelago.Added;
 using Slimipelago.Patches.Interactables;
-using Slimipelago.Patches.PlayerPatches;
 using Slimipelago.Patches.UiPatches;
 using UnityEngine;
+using static Slimipelago.Added.Playground;
 using static Slimipelago.GameLoader;
 using Random = System.Random;
 
@@ -47,6 +47,7 @@ public static class TrapLoader
     public static long TrapSlimesUsedCount;
     public static string[] TrapTypesAvailable;
     public static string[] TrapTypesReceiveAvailable;
+    public static Random Random => Playground.Random;
 
     private static Action TrapReset = null;
     private static float ResetTimer = 0;
@@ -129,7 +130,7 @@ public static class TrapLoader
         TrapReset = null;
         TrapLinkTraps = [];
         TrapSlimesUsedCount = ApSlimeClient.Client.GetFromStorage("used_traps", Scope.Slot, 0L);
-        Playground.WasBanished = false;
+        WasBanished = false;
         MarketPatch.Crash = false;
         ReLoadAvailableTraps();
     }
@@ -150,9 +151,9 @@ public static class TrapLoader
         TrapTypesReceiveAvailable = [.. trapAndIndex.Where(t => t.Item2 > 0).Select(t => t.Item1)];
     }
 
-    public static string GetRandomTrap() => TrapTypesAvailable[new Random().Next(TrapTypesAvailable.Length)];
-    public static string GetRandomReceiveTrap() => TrapTypesReceiveAvailable[new Random().Next(TrapTypesReceiveAvailable.Length)];
-    public static bool RunRandomTrap() => RunTrap(TrapTypesAvailable[new Random().Next(TrapTypesAvailable.Length)]);
+    public static string GetRandomTrap() => TrapTypesAvailable[Random.Next(TrapTypesAvailable.Length)];
+    public static string GetRandomReceiveTrap() => TrapTypesReceiveAvailable[Random.Next(TrapTypesReceiveAvailable.Length)];
+    public static bool RunRandomTrap() => RunTrap(TrapTypesAvailable[Random.Next(TrapTypesAvailable.Length)]);
 
     public static bool RunTrap(Trap trap, [CanBeNull] string player = null) => RunTrap(TrapTypeToName[trap], player);
 
@@ -160,6 +161,7 @@ public static class TrapLoader
     {
         if (!Traps.ContainsKey(trap)) trap = "Chaos";
         if (player is not null && !TrapTypesReceiveAvailable.Contains(trap)) trap = GetRandomReceiveTrap();
+        else if (player is null && !TrapTypesAvailable.Contains(trap)) trap = GetRandomTrap();
         if (RandomTrapNames.Contains(trap)) trap = GetRandomTrap();
         if (TrapReset is not null) return false;
         PopupPatch.AddItemToQueue(new ApPopup(Spritemap["got_trap"], "Trapped", $"{trap} Trap", $"From [{player}]"));
@@ -191,7 +193,7 @@ public static class TrapLoader
 
         TrapReset();
         TrapReset = null;
-        TrapTimer = Playground.Random.Next(40, 60);
+        TrapTimer = Random.Next(40, 60);
     }
 }
 

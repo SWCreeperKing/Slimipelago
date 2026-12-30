@@ -1,6 +1,7 @@
 using CreepyUtil.Archipelago;
 using HarmonyLib;
 using Slimipelago.Archipelago;
+using Slimipelago.Patches.UiPatches.Options;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,6 +10,9 @@ namespace Slimipelago.Patches.PlayerPatches;
 [PatchAll]
 public static class PlayerDeathHandlerPatch
 {
+    [QoL("Keep Inventory On Death")]
+    public static bool KeepInventory = true;
+    
     public static bool DeathlinkRecieved = false;
 
     public static Dictionary<DeathHandler.Source, string> DeathMessages = new()
@@ -30,6 +34,8 @@ public static class PlayerDeathHandlerPatch
     [HarmonyPatch(typeof(PlayerDeathHandler), "ResetPlayer"), HarmonyPrefix]
     public static void ResetPlayer(ref PlayerDeathHandler.DeathType deathType)
     {
+        if (!KeepInventory) return;
+        
         if (deathType is PlayerDeathHandler.DeathType.SLIMULATIONS) return;
         deathType = PlayerDeathHandler.DeathType.RESET_PLAYER_LOCATION;
     }

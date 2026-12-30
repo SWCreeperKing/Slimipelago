@@ -166,13 +166,19 @@ public static class ItemHandler
                 int.TryParse(name.Substring(0, name.IndexOf(NewBucksEnding[0])), out var amount);
                 PlayerStatePatch.PlayerState.AddCurrency(amount);
             }
-            else
-                switch (name)
+            else if (GadgetNameToId.TryGetValue(name, out var gadgetId)) AddGadget(gadgetId);
+            else if (GadgetBlueprintItems.TryGetValue(name, out var gadgetBlueprints))
+            {
+                var gadgetDir = SRSingleton<SceneContext>.Instance.GadgetDirector;
+                var model = gadgetDir.GetPrivateField<GadgetsModel>("model");
+
+                foreach (var blueprint in gadgetBlueprints)
                 {
-                    case ItemConstants.Drone: AddGadget(Gadget.Id.DRONE); break;
-                    case AdvDrone: AddGadget(Gadget.Id.DRONE_ADVANCED); break;
-                    case MarketLink: AddGadget(Gadget.Id.MARKET_LINK); break;
+                    if (!SRSingleton<SceneContext>.Instance.GameModeConfig.GetModeSettings().blueprintsEnabled
+                        || !model.blueprints.Add(blueprint)) continue;
                 }
+                gadgetDir.CheckAllBlueprintLockers();
+            }
         }
         catch (Exception e)
         {
@@ -182,7 +188,13 @@ public static class ItemHandler
         }
     }
 
-    public static void AddGadget(Gadget.Id id) => SRSingleton<SceneContext>.Instance.GadgetDirector?.AddGadget(id);
+    public static void AddGadget(Gadget.Id id)
+    {
+        var def = SRSingleton<GameContext>.Instance.LookupDirector.GetGadgetDefinition(id);
+
+        for (var i = 0; i < (def.buyInPairs ? 2 : 1); i++)
+            SRSingleton<SceneContext>.Instance.GadgetDirector?.AddGadget(id);
+    }
 
     public static Sprite ItemImage(AssetItem location)
     {
