@@ -4,7 +4,7 @@ using Slimipelago.Archipelago;
 using Slimipelago.Patches.PlayerPatches;
 using UnityEngine;
 
-namespace Slimipelago.Patches.Interactables;
+namespace Slimipelago.Added;
 
 public static class InteractableController
 {

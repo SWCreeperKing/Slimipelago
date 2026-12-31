@@ -1,4 +1,5 @@
 using HarmonyLib;
+using Slimipelago.Added;
 using UnityEngine;
 
 namespace Slimipelago.Patches.Interactables;

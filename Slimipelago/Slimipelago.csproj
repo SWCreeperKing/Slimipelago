@@ -283,11 +283,11 @@
         <Compile Include="GameLoader.cs"/>
         <Compile Include="Helper.cs"/>
         <Compile Include="KeyRegistry.cs"/>
+        <Compile Include="Patches\GadgetPatches\BlueprintPatch.cs" />
         <Compile Include="Patches\GadgetPatches\DronePatch.cs"/>
         <Compile Include="Patches\GadgetPatches\ExtractorPatch.cs"/>
         <Compile Include="Patches\GadgetPatches\FabricatePatch.cs" />
         <Compile Include="Patches\Interactables\AccessDoorPatch.cs"/>
-        <Compile Include="Patches\Interactables\BlueprintPatch.cs" />
         <Compile Include="Patches\Interactables\LandLotPatch.cs"/>
         <Compile Include="Patches\Interactables\JournalPatch.cs"/>
         <Compile Include="Patches\Interactables\MapFragmentPatch.cs"/>

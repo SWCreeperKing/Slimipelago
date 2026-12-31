@@ -1,4 +1,5 @@
 using HarmonyLib;
+using Slimipelago.Added;
 using Slimipelago.Archipelago;
 using static Slimipelago.Archipelago.ItemConstants;
 

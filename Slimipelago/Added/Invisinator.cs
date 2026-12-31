@@ -1,7 +1,7 @@
 using MelonLoader;
 using UnityEngine;
 
-namespace Slimipelago;
+namespace Slimipelago.Added;
 
 [RegisterTypeInIl2Cpp]
 public class Invisinator : MonoBehaviour

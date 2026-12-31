@@ -40,7 +40,9 @@ public static class ApSlimeClient
     public static LoseFlag<string> NoteLocations;
     public static HashSet<string> HintedLocations = [];
     public static Dictionary<string, ScoutedItemInfo> ScoutedLocations = [];
+
     public static Dictionary<string, string[]> GateLocks = [];
+
     // public static Dictionary<string, string> GadgetPodLocations = [];
     public static Dictionary<Gadget.Id, string> GadgetBlueprintNames = [];
     public static Dictionary<Gadget.Id, string> GadgetIdToName = [];
@@ -86,19 +88,21 @@ public static class ApSlimeClient
             PlayerDeathHandlerPatch.DeathlinkRecieved = false;
             HintedItems =
             [
-                .. Client.GetHints().Where(hint => hint.Status is HintStatus.Priority && hint.FindingPlayer == Client.PlayerSlot)
-                        .Select(hint => Client.LocationIdToLocationName(hint.LocationId, Client.PlayerSlot)),
+                .. Client.GetHints().Where(hint => hint.Status is HintStatus.Priority
+                                                   && hint.FindingPlayer == Client.PlayerSlot
+                          )
+                         .Select(hint => Client.LocationIdToLocationName(hint.LocationId, Client.PlayerSlot)),
             ];
-            
+
             GameUUID = (string)Client.SlotData["uuid"];
-            Client.GetFromStorageAsync("new_item_index", l => CurrentItemIndex = l,Scope.Slot, 0L);
+            Client.GetFromStorageAsync("new_item_index", l => CurrentItemIndex = l, Scope.Slot, 0L);
 
             Client.SetGoalType((GoalType)(Client.SlotData.TryGetValue("goal_type", out var value1) ? (long)value1 : 0));
             McguffinCount = 0;
             McguffinCountNeeded = Client.SlotData.TryGetValue("mail_count", out var value2) ? (long)value2 : 0;
             Is7zeeEnabled = Client.SlotData.TryGetValue("include_7z", out var value3) && (bool)value3;
 
-            Client.GetFromStorageAsync("note_locations", l => NoteLocations.SetFlag(l),Scope.Slot, 0ul);
+            Client.GetFromStorageAsync("note_locations", l => NoteLocations.SetFlag(l), Scope.Slot, 0ul);
             CurrentNotes = Convert.ToString((long)(ulong)NoteLocations, 2).Count(c => c is '1');
 
             LogicHandler.SkipLogic[SkipLogic.None] = true;
@@ -136,8 +140,9 @@ public static class ApSlimeClient
             try
             {
                 Core.Log.Msg("Scouting Needed Locations");
-                var scoutedLocations = Client.ScoutLocations([.. Client.Locations.Select(kv => kv.Key)])
-                                             .Where(l => l is not null).ToArray();
+                var scoutedLocations = Client
+                                      .ScoutLocations([.. Client.MissingLocations.Select(id => Client.Locations[id])])
+                                      .Where(l => l is not null).ToArray();
                 Core.Log.Msg("Locations Scouted, caching");
 
                 var milestone = 0;
@@ -253,10 +258,7 @@ public static class ApSlimeClient
         catch (Exception e) { Core.Log.Error(e); }
     }
 
-    public static void SaveFile()
-    {
-        File.WriteAllText("ApConnection.json", JsonConvert.SerializeObject(Data));
-    }
+    public static void SaveFile() { File.WriteAllText("ApConnection.json", JsonConvert.SerializeObject(Data)); }
 
     public static void WorldOpened()
     {

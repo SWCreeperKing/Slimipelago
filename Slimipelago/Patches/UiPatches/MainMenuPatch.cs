@@ -1,5 +1,6 @@
 using HarmonyLib;
 using JetBrains.Annotations;
+using Slimipelago.Added;
 using TMPro;
 using UnityEngine;
 using static Slimipelago.Archipelago.ApSlimeClient;
